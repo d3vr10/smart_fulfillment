@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="module_category_smart_fulfillment" model="ir.module.category">
+        <field name="name">Smart Fulfillment</field>
+        <field name="description">Margin, replenishment and 3PL webhook access</field>
+        <field name="sequence">58</field>
+    </record>
+
+    <record id="group_sf_user" model="res.groups">
+        <field name="name">Fulfillment User</field>
+        <field name="category_id" ref="module_category_smart_fulfillment"/>
+        <field name="implied_ids" eval="[(4, ref('stock.group_stock_user'))]"/>
+        <field name="comment">Read and process fulfillment operations within assigned warehouses.</field>
+    </record>
+
+    <record id="group_sf_manager" model="res.groups">
+        <field name="name">Fulfillment Manager</field>
+        <field name="category_id" ref="module_category_smart_fulfillment"/>
+        <field name="implied_ids" eval="[(4, ref('group_sf_user')), (4, ref('stock.group_stock_manager'))]"/>
+        <field name="users" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
+        <field name="comment">Approve low-margin quotes, configure rate cards, webhooks and API tokens.</field>
+    </record>
+
+    <data noupdate="1">
+        <!-- Multi-company isolation (global AND) -->
+        <record id="rule_sf_carrier_rate_company" model="ir.rule">
+            <field name="name">Carrier rates: multi-company</field>
+            <field name="model_id" ref="model_sf_carrier_rate"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+            <field name="global" eval="True"/>
+        </record>
+        <record id="rule_sf_log_company" model="ir.rule">
+            <field name="name">Fulfillment logs: multi-company</field>
+            <field name="model_id" ref="model_sf_log"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+            <field name="global" eval="True"/>
+        </record>
+
+        <!-- Warehouse isolation for users. Managers get an additional always-true rule (OR). -->
+        <record id="rule_sf_picking_warehouse_user" model="ir.rule">
+            <field name="name">Pickings: warehouse isolation (user)</field>
+            <field name="model_id" ref="stock.model_stock_picking"/>
+            <field name="groups" eval="[(4, ref('group_sf_user'))]"/>
+            <field name="domain_force">
+                ['|', '|',
+                    ('picking_type_id.warehouse_id', '=', False),
+                    ('picking_type_id.warehouse_id', 'in', user.sf_warehouse_ids.ids),
+                    ('id', '=', False)]
+            </field>
+        </record>
+        <record id="rule_sf_picking_warehouse_manager" model="ir.rule">
+            <field name="name">Pickings: all warehouses (manager)</field>
+            <field name="model_id" ref="stock.model_stock_picking"/>
+            <field name="groups" eval="[(4, ref('group_sf_manager'))]"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+        </record>
+
+        <record id="rule_sf_sale_warehouse_user" model="ir.rule">
+            <field name="name">Sales: warehouse isolation (user)</field>
+            <field name="model_id" ref="sale.model_sale_order"/>
+            <field name="groups" eval="[(4, ref('group_sf_user'))]"/>
+            <field name="domain_force">
+                ['|', '|',
+                    ('warehouse_id', '=', False),
+                    ('warehouse_id', 'in', user.sf_warehouse_ids.ids),
+                    ('id', '=', False)]
+            </field>
+        </record>
+        <record id="rule_sf_sale_warehouse_manager" model="ir.rule">
+            <field name="name">Sales: all warehouses (manager)</field>
+            <field name="model_id" ref="sale.model_sale_order"/>
+            <field name="groups" eval="[(4, ref('group_sf_manager'))]"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+        </record>
+    </data>
+</odoo>

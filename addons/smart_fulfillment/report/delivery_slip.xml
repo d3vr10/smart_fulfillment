@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_delivery_document_qr"
+              inherit_id="stock.report_delivery_document">
+        <xpath expr="//div[hasclass('page')]" position="inside">
+            <div class="row mt-4" t-if="o.sf_qr_payload">
+                <div class="col-4">
+                    <strong>Scan to track</strong>
+                    <img t-att-src="'/report/barcode/?barcode_type=%s&amp;value=%s&amp;width=%s&amp;height=%s' % ('QR', o.sf_qr_payload, 140, 140)"
+                         style="width:140px;height:140px;"
+                         alt="Tracking QR"/>
+                    <p class="small mb-0" t-esc="o.name"/>
+                    <p class="small mb-0" t-if="o.carrier_tracking_ref" t-esc="o.carrier_tracking_ref"/>
+                    <p class="small mb-0" t-esc="o.sf_shipment_status"/>
+                </div>
+            </div>
+        </xpath>
+    </template>
+</odoo>

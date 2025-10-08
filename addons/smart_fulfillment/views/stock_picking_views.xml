@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_picking_form_smart_fulfillment" model="ir.ui.view">
+        <field name="name">stock.picking.form.smart.fulfillment</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.view_picking_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='partner_id']" position="after">
+                <field name="sf_shipment_status"/>
+                <field name="sf_last_status_at"/>
+                <field name="sf_tracking_url" widget="url"/>
+                <field name="sf_qr_payload" invisible="1"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_picking_tree_smart_fulfillment" model="ir.ui.view">
+        <field name="name">stock.picking.list.smart.fulfillment</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.vpicktree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='state']" position="before">
+                <field name="sf_shipment_status" optional="show" widget="badge"
+                       decoration-success="sf_shipment_status == 'delivered'"
+                       decoration-danger="sf_shipment_status == 'exception'"
+                       decoration-info="sf_shipment_status in ('in_transit', 'out_for_delivery')"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

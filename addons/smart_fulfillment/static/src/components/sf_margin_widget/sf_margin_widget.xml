@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="smart_fulfillment.SfMarginWidget">
+        <div class="sf-margin" t-att-class="stateClass">
+            <div class="sf-margin__grid">
+                <div>
+                    <span class="sf-margin__label">Carrier cost</span>
+                    <strong t-esc="formatMoney(data.shipping)"/>
+                    <div class="sf-margin__hint">
+                        <t t-esc="data.carrier or 'No rate card'"/>
+                        · <t t-esc="(data.weight || 0).toFixed(2)"/> kg
+                        · <t t-esc="data.zone or '-'"/>
+                    </div>
+                </div>
+                <div>
+                    <span class="sf-margin__label">Product cost</span>
+                    <strong t-esc="formatMoney(data.product_cost)"/>
+                </div>
+                <div>
+                    <span class="sf-margin__label">Net profit</span>
+                    <strong t-esc="formatMoney(data.profit)"/>
+                </div>
+                <div>
+                    <span class="sf-margin__label">Net margin</span>
+                    <strong>
+                        <t t-esc="(data.margin || 0).toFixed(1)"/>%
+                    </strong>
+                    <div class="sf-margin__hint">
+                        Floor <t t-esc="(data.min_margin || 0).toFixed(1)"/>%
+                        <t t-if="data.approved"> · manager override</t>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </t>
+</templates>

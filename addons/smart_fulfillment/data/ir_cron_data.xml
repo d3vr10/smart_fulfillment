@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="ir_cron_sf_replenishment" model="ir.cron">
+        <field name="name">Smart Fulfillment: draft replenishment POs</field>
+        <field name="model_id" ref="stock.model_stock_warehouse_orderpoint"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_generate_replenishment_pos()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">hours</field>
+        <field name="active" eval="True"/>
+        <field name="user_id" ref="base.user_root"/>
+    </record>
+
+    <record id="ir_cron_sf_webhook_retry" model="ir.cron">
+        <field name="name">Smart Fulfillment: retry outbound webhooks</field>
+        <field name="model_id" ref="model_sf_log"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_retry_outbound()</field>
+        <field name="interval_number">5</field>
+        <field name="interval_type">minutes</field>
+        <field name="active" eval="True"/>
+        <field name="user_id" ref="base.user_root"/>
+    </record>
+</odoo>

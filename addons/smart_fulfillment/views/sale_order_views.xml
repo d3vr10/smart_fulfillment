@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_order_form_smart_fulfillment" model="ir.ui.view">
+        <field name="name">sale.order.form.smart.fulfillment</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_open_sf_margin_approval"
+                        type="object"
+                        string="Approve low margin"
+                        class="btn-warning"
+                        groups="smart_fulfillment.group_sf_manager"
+                        invisible="sf_margin_state != 'block' or sf_margin_approved or state not in ('draft', 'sent')"/>
+                <field name="sf_margin_state" widget="badge"
+                       decoration-success="sf_margin_state == 'ok'"
+                       decoration-warning="sf_margin_state == 'warn'"
+                       decoration-danger="sf_margin_state == 'block'"/>
+            </xpath>
+            <xpath expr="//sheet/div[hasclass('oe_title')]" position="after">
+                <field name="sf_margin_json" widget="sf_margin_widget" nolabel="1"/>
+            </xpath>
+            <xpath expr="//notebook" position="inside">
+                <page string="Fulfillment" name="smart_fulfillment">
+                    <group>
+                        <group string="Margin">
+                            <field name="sf_product_cost"/>
+                            <field name="sf_estimated_shipping"/>
+                            <field name="sf_net_profit"/>
+                            <field name="sf_margin_percent" widget="float"/>
+                            <field name="sf_margin_approved"/>
+                            <field name="sf_margin_approval_reason" invisible="not sf_margin_approved"/>
+                        </group>
+                        <group string="Shipping estimate">
+                            <field name="sf_total_weight"/>
+                            <field name="sf_shipping_zone"/>
+                            <field name="sf_carrier_rate_id"/>
+                            <field name="sf_latest_shipment_status"/>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_quotation_tree_smart_fulfillment" model="ir.ui.view">
+        <field name="name">sale.order.list.smart.fulfillment</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_quotation_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='amount_total']" position="after">
+                <field name="sf_margin_percent" optional="show"/>
+                <field name="sf_margin_state" widget="badge" optional="show"
+                       decoration-success="sf_margin_state == 'ok'"
+                       decoration-warning="sf_margin_state == 'warn'"
+                       decoration-danger="sf_margin_state == 'block'"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

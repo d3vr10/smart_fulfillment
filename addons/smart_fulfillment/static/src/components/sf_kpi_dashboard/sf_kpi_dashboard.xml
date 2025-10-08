@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="smart_fulfillment.SfKpiDashboard">
+        <div class="sf-kpi o_action">
+            <div class="sf-kpi__header">
+                <h1>Warehouse fulfillment</h1>
+                <button class="btn btn-secondary" t-on-click="refresh">Refresh</button>
+            </div>
+            <p t-if="state.loading" class="text-muted">Loading KPIs…</p>
+            <div class="sf-kpi__cards" t-if="!state.loading">
+                <button class="sf-kpi__card" t-on-click="openPickings">
+                    <span class="sf-kpi__value" t-esc="state.kpis.delayed_outgoing"/>
+                    <span class="sf-kpi__label">Delayed outgoing</span>
+                </button>
+                <button class="sf-kpi__card" t-on-click="openPickings">
+                    <span class="sf-kpi__value" t-esc="count(state.kpis.pickings_by_state, 'assigned')"/>
+                    <span class="sf-kpi__label">Ready to ship</span>
+                </button>
+                <button class="sf-kpi__card" t-on-click="openPickings">
+                    <span class="sf-kpi__value" t-esc="count(state.kpis.open_by_3pl_status, 'exception')"/>
+                    <span class="sf-kpi__label">3PL exceptions</span>
+                </button>
+                <button class="sf-kpi__card sf-kpi__card--warn" t-on-click="openQuotes">
+                    <span class="sf-kpi__value" t-esc="marginCount('block')"/>
+                    <span class="sf-kpi__label">Quotes below floor</span>
+                </button>
+            </div>
+        </div>
+    </t>
+</templates>

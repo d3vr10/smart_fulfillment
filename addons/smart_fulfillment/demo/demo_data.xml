@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="base.main_company" model="res.company">
+        <field name="sf_min_margin_percent">12.0</field>
+        <field name="sf_warn_margin_percent">20.0</field>
+        <field name="sf_api_token">SF-DEMO-TOKEN-0001</field>
+        <field name="sf_replenishment_lookahead_days">7</field>
+        <field name="country_id" ref="base.us"/>
+    </record>
+
+    <record id="partner_vendor_pacific" model="res.partner">
+        <field name="name">Pacific Supply Co</field>
+        <field name="company_type">company</field>
+        <field name="supplier_rank">1</field>
+        <field name="country_id" ref="base.us"/>
+        <field name="email">purchasing@pacific-supply.example</field>
+    </record>
+
+    <record id="partner_customer_harbor" model="res.partner">
+        <field name="name">Harbor Retail LLC</field>
+        <field name="company_type">company</field>
+        <field name="customer_rank">1</field>
+        <field name="country_id" ref="base.us"/>
+        <field name="email">orders@harbor-retail.example</field>
+        <field name="street">120 Harbor Blvd</field>
+        <field name="city">San Diego</field>
+        <field name="zip">92101</field>
+    </record>
+
+    <record id="partner_customer_mx" model="res.partner">
+        <field name="name">Comercial del Pacífico SA</field>
+        <field name="company_type">company</field>
+        <field name="customer_rank">1</field>
+        <field name="country_id" ref="base.mx"/>
+        <field name="email">compras@cdpacifico.example</field>
+        <field name="city">Tijuana</field>
+    </record>
+
+    <record id="product_desk_kit" model="product.product">
+        <field name="name">Executive Desk Kit</field>
+        <field name="is_storable" eval="True"/>
+        <field name="list_price">100.0</field>
+        <field name="standard_price">88.0</field>
+        <field name="weight">28.0</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="uom_id" ref="uom.product_uom_unit"/>
+        <field name="uom_po_id" ref="uom.product_uom_unit"/>
+        <field name="default_code">SF-DESK-01</field>
+    </record>
+
+    <record id="product_monitor_arm" model="product.product">
+        <field name="name">Dual Monitor Arm</field>
+        <field name="is_storable" eval="True"/>
+        <field name="list_price">240.0</field>
+        <field name="standard_price">70.0</field>
+        <field name="weight">3.2</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="uom_id" ref="uom.product_uom_unit"/>
+        <field name="uom_po_id" ref="uom.product_uom_unit"/>
+        <field name="default_code">SF-ARM-02</field>
+    </record>
+
+    <record id="product_packing_tape" model="product.product">
+        <field name="name">Industrial Packing Tape (case)</field>
+        <field name="is_storable" eval="True"/>
+        <field name="list_price">18.0</field>
+        <field name="standard_price">6.5</field>
+        <field name="weight">4.0</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="uom_id" ref="uom.product_uom_unit"/>
+        <field name="uom_po_id" ref="uom.product_uom_unit"/>
+        <field name="default_code">SF-TAPE-09</field>
+    </record>
+
+    <record id="rate_ground_dom_light" model="sf.carrier.rate">
+        <field name="name">Ground US 0-5kg</field>
+        <field name="carrier_code">ground</field>
+        <field name="zone">domestic</field>
+        <field name="weight_from">0</field>
+        <field name="weight_to">5</field>
+        <field name="price">8.50</field>
+        <field name="company_id" ref="base.main_company"/>
+    </record>
+    <record id="rate_ground_dom_mid" model="sf.carrier.rate">
+        <field name="name">Ground US 5-30kg</field>
+        <field name="carrier_code">ground</field>
+        <field name="zone">domestic</field>
+        <field name="weight_from">5</field>
+        <field name="weight_to">30</field>
+        <field name="price">22.00</field>
+        <field name="company_id" ref="base.main_company"/>
+    </record>
+    <record id="rate_ground_dom_heavy" model="sf.carrier.rate">
+        <field name="name">Ground US 30-100kg</field>
+        <field name="carrier_code">ground</field>
+        <field name="zone">domestic</field>
+        <field name="weight_from">30</field>
+        <field name="weight_to">100</field>
+        <field name="price">48.00</field>
+        <field name="company_id" ref="base.main_company"/>
+    </record>
+    <record id="rate_regional_mx" model="sf.carrier.rate">
+        <field name="name">Regional MX 0-30kg</field>
+        <field name="carrier_code">express</field>
+        <field name="zone">regional</field>
+        <field name="weight_from">0</field>
+        <field name="weight_to">30</field>
+        <field name="price">35.00</field>
+        <field name="company_id" ref="base.main_company"/>
+    </record>
+    <record id="rate_intl" model="sf.carrier.rate">
+        <field name="name">International 0-30kg</field>
+        <field name="carrier_code">express</field>
+        <field name="zone">international</field>
+        <field name="weight_from">0</field>
+        <field name="weight_to">30</field>
+        <field name="price">72.00</field>
+        <field name="company_id" ref="base.main_company"/>
+    </record>
+
+    <record id="sale_order_blocked" model="sale.order">
+        <field name="partner_id" ref="partner_customer_harbor"/>
+        <field name="partner_invoice_id" ref="partner_customer_harbor"/>
+        <field name="partner_shipping_id" ref="partner_customer_harbor"/>
+        <field name="client_order_ref">DEMO-LOW-MARGIN</field>
+    </record>
+    <record id="sale_order_blocked_line" model="sale.order.line">
+        <field name="order_id" ref="sale_order_blocked"/>
+        <field name="product_id" ref="product_desk_kit"/>
+        <field name="product_uom_qty">1</field>
+        <field name="price_unit">100.0</field>
+    </record>
+
+    <record id="sale_order_healthy" model="sale.order">
+        <field name="partner_id" ref="partner_customer_harbor"/>
+        <field name="partner_invoice_id" ref="partner_customer_harbor"/>
+        <field name="partner_shipping_id" ref="partner_customer_harbor"/>
+        <field name="client_order_ref">DEMO-HEALTHY-MARGIN</field>
+    </record>
+    <record id="sale_order_healthy_line" model="sale.order.line">
+        <field name="order_id" ref="sale_order_healthy"/>
+        <field name="product_id" ref="product_monitor_arm"/>
+        <field name="product_uom_qty">2</field>
+        <field name="price_unit">240.0</field>
+    </record>
+
+    <record id="orderpoint_tape" model="stock.warehouse.orderpoint">
+        <field name="name">Tape replenishment</field>
+        <field name="product_id" ref="product_packing_tape"/>
+        <field name="warehouse_id" ref="stock.warehouse0"/>
+        <field name="location_id" ref="stock.stock_location_stock"/>
+        <field name="product_min_qty">40</field>
+        <field name="product_max_qty">120</field>
+    </record>
+</odoo>

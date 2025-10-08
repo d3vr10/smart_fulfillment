@@ -1,0 +1,7 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_sf_carrier_rate_user,sf.carrier.rate.user,model_sf_carrier_rate,group_sf_user,1,0,0,0
+access_sf_carrier_rate_manager,sf.carrier.rate.manager,model_sf_carrier_rate,group_sf_manager,1,1,1,1
+access_sf_log_user,sf.log.user,model_sf_log,group_sf_user,1,0,0,0
+access_sf_log_manager,sf.log.manager,model_sf_log,group_sf_manager,1,1,1,1
+access_sf_margin_approval_user,sf.margin.approval.wizard.user,model_sf_margin_approval_wizard,group_sf_user,1,0,0,0
+access_sf_margin_approval_manager,sf.margin.approval.wizard.manager,model_sf_margin_approval_wizard,group_sf_manager,1,1,1,0

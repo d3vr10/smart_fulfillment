@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="sale_order_portal_content_fulfillment"
+              name="Portal: shipment milestones"
+              inherit_id="sale.sale_order_portal_content">
+        <xpath expr="//div[@id='introduction']" position="after">
+            <div t-if="sale_order.picking_ids.filtered(lambda p: p.picking_type_code == 'outgoing')"
+                 class="mt-4 mb-4" id="sf_shipment_milestones">
+                <h4>Shipment tracking</h4>
+                <t t-foreach="sale_order.picking_ids.filtered(lambda p: p.picking_type_code == 'outgoing' and p.state != 'cancel')"
+                   t-as="picking">
+                    <div class="card mb-3">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between flex-wrap">
+                                <strong t-esc="picking.name"/>
+                                <span t-esc="picking.sf_shipment_status"
+                                      class="badge text-bg-secondary"/>
+                            </div>
+                            <p t-if="picking.carrier_tracking_ref" class="mb-1 mt-2">
+                                Tracking:
+                                <a t-if="picking.sf_tracking_url"
+                                   t-att-href="picking.sf_tracking_url"
+                                   target="_blank" rel="noopener">
+                                    <t t-esc="picking.carrier_tracking_ref"/>
+                                </a>
+                                <t t-else="" t-esc="picking.carrier_tracking_ref"/>
+                            </p>
+                            <ol class="mt-3 mb-0">
+                                <li t-att-class="'text-muted' if sale_order.state not in ('sale', 'done') else 'fw-bold'">
+                                    Order confirmed
+                                </li>
+                                <li t-att-class="'text-muted' if picking.state not in ('assigned', 'done') else 'fw-bold'">
+                                    At warehouse
+                                </li>
+                                <li t-att-class="'text-muted' if picking.sf_shipment_status not in ('in_transit', 'out_for_delivery', 'delivered') and picking.state != 'done' else 'fw-bold'">
+                                    In transit
+                                </li>
+                                <li t-att-class="'text-muted' if picking.sf_shipment_status != 'delivered' and picking.state != 'done' else 'fw-bold'">
+                                    Delivered
+                                </li>
+                            </ol>
+                            <p t-if="picking.sf_shipment_status == 'exception'" class="text-danger mt-2 mb-0">
+                                Delivery exception — our warehouse team has been notified.
+                            </p>
+                        </div>
+                    </div>
+                </t>
+            </div>
+        </xpath>
+    </template>
+</odoo>

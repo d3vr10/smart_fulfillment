@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_sf_margin_approval_wizard" model="ir.ui.view">
+        <field name="name">sf.margin.approval.wizard.form</field>
+        <field name="model">sf.margin.approval.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Approve Low Margin">
+                <group>
+                    <field name="order_id" readonly="1"/>
+                    <field name="sf_margin_percent" readonly="1"/>
+                    <field name="sf_net_profit" readonly="1"/>
+                    <field name="currency_id" invisible="1"/>
+                    <field name="reason" placeholder="Why is this quote allowed to confirm below the margin threshold?"/>
+                </group>
+                <footer>
+                    <button name="action_approve" type="object" string="Approve quote" class="btn-primary"
+                            groups="smart_fulfillment.group_sf_manager"/>
+                    <button string="Cancel" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_sf_margin_approval" model="ir.actions.act_window">
+        <field name="name">Approve Low Margin</field>
+        <field name="res_model">sf.margin.approval.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

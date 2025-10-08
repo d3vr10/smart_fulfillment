@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+
+# Odoo
+*.log
+odoo-data/
+filestore/
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
+*~
+
+# Test / coverage
+.coverage
+htmlcov/
+.pytest_cache/
+
+# Secrets (keep examples)
+.env
+!env.example

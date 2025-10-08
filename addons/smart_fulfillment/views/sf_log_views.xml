@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_sf_log_tree" model="ir.ui.view">
+        <field name="name">sf.log.list</field>
+        <field name="model">sf.log</field>
+        <field name="arch" type="xml">
+            <list string="Fulfillment Integration Log" decoration-danger="state == 'failed'" decoration-muted="state == 'skipped'" decoration-info="state == 'pending'">
+                <field name="create_date"/>
+                <field name="direction"/>
+                <field name="name"/>
+                <field name="picking_id"/>
+                <field name="http_status"/>
+                <field name="attempt_count"/>
+                <field name="state" widget="badge" decoration-success="state == 'done'" decoration-danger="state == 'failed'" decoration-warning="state == 'pending'"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_sf_log_form" model="ir.ui.view">
+        <field name="name">sf.log.form</field>
+        <field name="model">sf.log</field>
+        <field name="arch" type="xml">
+            <form string="Integration Log" create="0">
+                <header>
+                    <button name="action_dispatch_outbound" type="object" string="Retry now"
+                            invisible="direction != 'outbound' or state == 'done'"
+                            groups="smart_fulfillment.group_sf_manager"
+                            class="btn-primary"/>
+                    <field name="state" widget="statusbar" statusbar_visible="pending,done,failed,skipped"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="direction"/>
+                            <field name="picking_id"/>
+                            <field name="sale_order_id"/>
+                            <field name="url"/>
+                            <field name="http_status"/>
+                            <field name="attempt_count"/>
+                        </group>
+                        <group>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="error_message"/>
+                        </group>
+                    </group>
+                    <group string="Payload">
+                        <field name="payload" widget="text" colspan="2" nolabel="1"/>
+                    </group>
+                    <group string="Response">
+                        <field name="response_body" widget="text" colspan="2" nolabel="1"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_sf_log_search" model="ir.ui.view">
+        <field name="name">sf.log.search</field>
+        <field name="model">sf.log</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="picking_id"/>
+                <field name="url"/>
+                <filter name="filter_failed" string="Failed" domain="[('state', '=', 'failed')]"/>
+                <filter name="filter_outbound" string="Outbound" domain="[('direction', '=', 'outbound')]"/>
+                <filter name="filter_inbound" string="Inbound" domain="[('direction', '=', 'inbound')]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_sf_log" model="ir.actions.act_window">
+        <field name="name">Integration Log</field>
+        <field name="res_model">sf.log</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_sf_log_search"/>
+        <field name="context">{'search_default_filter_failed': 0}</field>
+    </record>
+</odoo>

@@ -1,0 +1,55 @@
+# Copyright 2026 d3vr10
+# License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl-3.0).
+
+{
+    "name": "Smart Fulfillment",
+    "version": "18.0.1.0.0",
+    "category": "Inventory/Delivery",
+    "summary": "Margin-aware quoting, lead-time replenishment, and 3PL shipment webhooks",
+    "description": "Margin-aware quoting, lead-time replenishment, 3PL webhooks, OWL KPIs.",
+    "author": "d3vr10",
+    "website": "https://github.com/d3vr10/smart_fulfillment",
+    "license": "LGPL-3",
+    "depends": [
+        "sale_management",
+        "sale_stock",
+        "stock",
+        "purchase",
+        "account",
+        "delivery",
+        "stock_delivery",
+        "portal",
+        "mail",
+    ],
+    "data": [
+        "security/sf_security.xml",
+        "security/ir.model.access.csv",
+        "data/ir_cron_data.xml",
+        "wizard/sf_margin_approval_views.xml",
+        "views/sf_carrier_rate_views.xml",
+        "views/sf_log_views.xml",
+        "views/sale_order_views.xml",
+        "views/stock_picking_views.xml",
+        "views/res_config_settings_views.xml",
+        "views/res_users_views.xml",
+        "views/menus.xml",
+        "views/portal_templates.xml",
+        "report/delivery_slip.xml",
+    ],
+    "demo": [
+        "demo/demo_data.xml",
+    ],
+    "assets": {
+        "web.assets_backend": [
+            "smart_fulfillment/static/src/components/sf_margin_widget/sf_margin_widget.js",
+            "smart_fulfillment/static/src/components/sf_margin_widget/sf_margin_widget.xml",
+            "smart_fulfillment/static/src/components/sf_margin_widget/sf_margin_widget.scss",
+            "smart_fulfillment/static/src/components/sf_kpi_dashboard/sf_kpi_dashboard.js",
+            "smart_fulfillment/static/src/components/sf_kpi_dashboard/sf_kpi_dashboard.xml",
+            "smart_fulfillment/static/src/components/sf_kpi_dashboard/sf_kpi_dashboard.scss",
+        ],
+    },
+    "post_init_hook": "post_init_hook",
+    "installable": True,
+    "application": True,
+}

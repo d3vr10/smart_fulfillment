@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form_smart_fulfillment" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.inherit.smart.fulfillment</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="stock.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="inside">
+                <app data-string="Smart Fulfillment" string="Smart Fulfillment" name="smart_fulfillment"
+                     groups="smart_fulfillment.group_sf_manager">
+                    <block title="Margin guardrails" name="sf_margin_settings">
+                        <setting string="Minimum net margin (%)" help="Quotes below this net margin cannot be confirmed until a manager approves.">
+                            <field name="sf_min_margin_percent"/>
+                        </setting>
+                        <setting string="Warning margin (%)" help="Quotes below this value (but above the minimum) are flagged as thin.">
+                            <field name="sf_warn_margin_percent"/>
+                        </setting>
+                    </block>
+                    <block title="3PL webhooks" name="sf_webhook_settings">
+                        <setting string="Outbound webhook URL" help="Non-blocking POST on delivery validation. Empty = log only.">
+                            <field name="sf_webhook_url" placeholder="https://webhook.site/your-id"/>
+                        </setting>
+                        <setting string="HTTP timeout (seconds)">
+                            <field name="sf_webhook_timeout"/>
+                        </setting>
+                        <setting string="Inbound API token" help="Header X-Api-Key for POST /api/v1/shipment/status">
+                            <div class="content-group">
+                                <field name="sf_api_token" password="True"/>
+                                <button name="action_sf_rotate_api_token" type="object" string="Rotate token" class="btn-link"/>
+                            </div>
+                        </setting>
+                    </block>
+                    <block title="Replenishment" name="sf_replenish_settings">
+                        <setting string="Lookahead days" help="Added to vendor lead time when drafting purchase orders.">
+                            <field name="sf_replenishment_lookahead_days"/>
+                        </setting>
+                    </block>
+                </app>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="action_sf_config_settings" model="ir.actions.act_window">
+        <field name="name">Smart Fulfillment Settings</field>
+        <field name="res_model">res.config.settings</field>
+        <field name="view_mode">form</field>
+        <field name="target">current</field>
+        <field name="context">{'module': 'smart_fulfillment'}</field>
+    </record>
+</odoo>
