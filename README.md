@@ -14,6 +14,29 @@ Mid-size distributors using vanilla Odoo still:
 
 `smart_fulfillment` is the missing operations layer on top of Sales, Inventory, Purchase, and Accounting — without replacing standard methods (always `super()`).
 
+## How to test (UI + API + automated)
+
+**Prerequisites:** stack running (`make up` or `make demo`), database `smart_fulfillment`, **admin / admin**.
+
+| What | How |
+| --- | --- |
+| Automated tests | `make test` (11 tests: margin, replenishment, API, webhooks) |
+| API health | `curl -sS http://localhost:8069/api/v1/shipment/health` |
+| API token | Settings → **Inventory** app → scroll **Smart Fulfillment** → **Inbound API token** (demo install: `SF-DEMO-TOKEN-0001`) |
+| Margin UI | Sales → Quotations → open `DEMO-LOW-MARGIN` → red OWL margin bar; Confirm should error until **Approve low margin** |
+| KPI OWL | **Smart Fulfillment → KPI Dashboard** → Refresh |
+| Integration log | Validate an outgoing delivery → **Smart Fulfillment → Integration Log** |
+| Replenishment | Settings → Technical → Scheduled Actions → run *Smart Fulfillment: draft replenishment POs* → Purchase → draft PO |
+
+If demo quotations are missing (empty Sales list), demo data did not load on first install. Reset and bootstrap again:
+
+```bash
+docker compose exec db psql -U odoo -d postgres -c "DROP DATABASE smart_fulfillment WITH (FORCE);"
+make init && make up
+```
+
+On login, leave **Load demonstration data** enabled if the database selector offers it.
+
 ## Recruiter 5-minute tour
 
 ```bash
@@ -23,6 +46,17 @@ make demo
 ```
 
 Open [http://localhost:8069](http://localhost:8069) — database `smart_fulfillment`, login **admin / admin**.
+
+**UI theme:** [Saturn Backend](https://github.com/parabol123654/saturn-backend) ships in `addons/` and installs with `make demo` when present. See [docs/THEMES.md](docs/THEMES.md). Hard-refresh after first install (`Ctrl+Shift+R`).
+
+**Cursor browser debugging (Arch):** `google-chrome-stable` is often missing; use:
+
+```bash
+chmod +x scripts/chromium-debug.sh
+./scripts/chromium-debug.sh http://localhost:8069
+```
+
+Leave that window open so Chrome DevTools MCP can attach to port **9222**.
 
 | Step | What to open | What you should see |
 | --- | --- | --- |

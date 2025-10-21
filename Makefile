@@ -1,7 +1,10 @@
 COMPOSE := docker compose
 DB := smart_fulfillment
 
-.PHONY: help up down logs init demo update test lint restart psql webhook
+THEME_MODULE ?= saturn_backend
+
+.PHONY: help up down logs init demo update test lint restart psql webhook \
+	theme-saturn theme-airiv theme-install
 
 help:
 	@echo "smart_fulfillment — Odoo 18 demo"
@@ -12,6 +15,8 @@ help:
 	@echo "  make test     Run module tests"
 	@echo "  make lint     Byte-compile / flake8 if available"
 	@echo "  make webhook  Start optional local webhook receiver on :8088"
+	@echo "  make theme-saturn / theme-airiv  Download a backend theme into addons/"
+	@echo "  make theme-install           Install theme (THEME_MODULE=saturn_backend default)"
 	@echo "  make down     Stop stack"
 	@echo "  make logs     Tail Odoo logs"
 
@@ -59,3 +64,22 @@ psql:
 webhook:
 	$(COMPOSE) --profile full up -d webhook-mock
 	@echo "Mock receiver: http://localhost:8088/hooks"
+
+theme-saturn:
+	rm -rf addons/saturn_backend
+	git clone --depth 1 --branch 18.0 https://github.com/parabol123654/saturn-backend.git /tmp/saturn-backend-dl
+	cp -a /tmp/saturn-backend-dl/saturn_backend addons/
+	@echo "Saturn Backend ready in addons/saturn_backend — run: make theme-install"
+
+theme-airiv:
+	rm -rf addons/airiv_theme_linear
+	git clone --depth 1 --branch 18.0 https://github.com/arivonto/airiv_theme_linear.git /tmp/airiv-dl
+	cp -a /tmp/airiv-dl/airiv_theme_linear addons/
+	@echo "AIRIV Linear ready — run: make theme-install THEME_MODULE=airiv_theme_linear"
+
+theme-install:
+	$(COMPOSE) stop odoo
+	$(COMPOSE) run --rm --no-deps odoo odoo -d $(DB) --db_host=db --db_user=odoo --db_password=odoo \
+		-i $(THEME_MODULE) --stop-after-init
+	$(COMPOSE) up -d odoo
+	@echo "Installed $(THEME_MODULE). Hard-refresh your browser (Ctrl+Shift+R)."

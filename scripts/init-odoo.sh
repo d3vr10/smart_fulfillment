@@ -25,13 +25,17 @@ PY
 done
 
 echo "[sf-init] Installing / updating smart_fulfillment on database smart_fulfillment..."
+INSTALL_MODULES="smart_fulfillment"
+if [ -d /mnt/extra-addons/saturn_backend ]; then
+  INSTALL_MODULES="${INSTALL_MODULES},saturn_backend"
+  echo "[sf-init] Saturn Backend theme found — will install with smart_fulfillment."
+fi
 odoo \
   --db_host=db \
   --db_user=odoo \
   --db_password=odoo \
   -d smart_fulfillment \
-  -i smart_fulfillment \
-  --without-demo=False \
+  -i "${INSTALL_MODULES}" \
   --stop-after-init \
   --load-language=en_US
 
