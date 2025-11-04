@@ -47,7 +47,7 @@ make demo
 
 Open [http://localhost:8069](http://localhost:8069) — database `smart_fulfillment`, login **admin / admin**.
 
-**UI theme:** [Saturn Backend](https://github.com/parabol123654/saturn-backend) ships in `addons/` and installs with `make demo` when present. See [docs/THEMES.md](docs/THEMES.md). Hard-refresh after first install (`Ctrl+Shift+R`).
+**UI:** [OCA/web](https://github.com/OCA/web) modules (`web_responsive`, `web_dark_mode`, `web_theme_classic`) install with `make demo` — standard community choice for dark mode and readable forms. See [docs/THEMES.md](docs/THEMES.md). Hard-refresh after install (`Ctrl+Shift+R`); toggle dark mode from the user menu.
 
 **Cursor browser debugging (Arch):** `google-chrome-stable` is often missing; use:
 

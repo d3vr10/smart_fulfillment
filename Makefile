@@ -1,10 +1,11 @@
 COMPOSE := docker compose
 DB := smart_fulfillment
 
-THEME_MODULE ?= saturn_backend
+THEME_MODULES ?= web_responsive,web_dark_mode,web_theme_classic
+THEME_MODULE ?= web_dark_mode
 
 .PHONY: help up down logs init demo update test lint restart psql webhook \
-	theme-saturn theme-airiv theme-install
+	theme-oca theme-saturn theme-airiv theme-install
 
 help:
 	@echo "smart_fulfillment — Odoo 18 demo"
@@ -15,8 +16,9 @@ help:
 	@echo "  make test     Run module tests"
 	@echo "  make lint     Byte-compile / flake8 if available"
 	@echo "  make webhook  Start optional local webhook receiver on :8088"
-	@echo "  make theme-saturn / theme-airiv  Download a backend theme into addons/"
-	@echo "  make theme-install           Install theme (THEME_MODULE=saturn_backend default)"
+	@echo "  make theme-oca        Refresh OCA web UI modules from GitHub"
+	@echo "  make theme-install  Install OCA stack (THEME_MODULES=...) or one module"
+	@echo "  make theme-saturn / theme-airiv  Optional full themes"
 	@echo "  make down     Stop stack"
 	@echo "  make logs     Tail Odoo logs"
 
@@ -65,6 +67,12 @@ webhook:
 	$(COMPOSE) --profile full up -d webhook-mock
 	@echo "Mock receiver: http://localhost:8088/hooks"
 
+theme-oca:
+	rm -rf addons/web_responsive addons/web_dark_mode addons/web_theme_classic
+	git clone --depth 1 --branch 18.0 https://github.com/OCA/web.git /tmp/oca-web-dl
+	cp -a /tmp/oca-web-dl/web_responsive /tmp/oca-web-dl/web_dark_mode /tmp/oca-web-dl/web_theme_classic addons/
+	@echo "OCA web UI modules ready — run: make theme-install THEME_MODULES=$(THEME_MODULES)"
+
 theme-saturn:
 	rm -rf addons/saturn_backend
 	git clone --depth 1 --branch 18.0 https://github.com/parabol123654/saturn-backend.git /tmp/saturn-backend-dl
@@ -80,6 +88,6 @@ theme-airiv:
 theme-install:
 	$(COMPOSE) stop odoo
 	$(COMPOSE) run --rm --no-deps odoo odoo -d $(DB) --db_host=db --db_user=odoo --db_password=odoo \
-		-i $(THEME_MODULE) --stop-after-init
+		-i $(THEME_MODULES) --stop-after-init
 	$(COMPOSE) up -d odoo
-	@echo "Installed $(THEME_MODULE). Hard-refresh your browser (Ctrl+Shift+R)."
+	@echo "Installed $(THEME_MODULES). Hard-refresh your browser (Ctrl+Shift+R)."

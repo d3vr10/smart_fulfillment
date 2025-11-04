@@ -1,46 +1,32 @@
-# Backend themes for Smart Fulfillment (Odoo 18 CE)
+# Backend UI (Odoo 18 CE)
 
-Vanilla Odoo 18 Community is fine functionally but looks generic in portfolio screenshots. These **third-party LGPL themes** work with this repo’s Docker stack (`addons/` on the path).
+This repository ships the **[OCA/web](https://github.com/OCA/web)** stack (branch `18.0`) — the most widely used community UI enhancement set for Odoo. It is **not** a radical sidebar replacement; it keeps the standard Odoo apps menu and focuses on readability and comfort for long ops sessions (sales, inventory, fulfillment).
 
-## Recommended: **Saturn Backend** (installed by default in this fork)
+## Installed by default
 
-| | |
+| Module | Role |
 | --- | --- |
-| **Repo** | [parabol123654/saturn-backend](https://github.com/parabol123654/saturn-backend) (branch `18.0`) |
-| **Why it fits** | Sidebar + full-screen app drawer, light/dark toggle, “modern SaaS” chrome — strong first impression for recruiters without touching `smart_fulfillment` code. |
-| **Depends** | `web`, `mail` (already in the demo stack) |
-| **Install** | `make theme-saturn` then `make theme-install` |
+| `web_responsive` | Mobile-friendly web client improvements ([OCA](https://github.com/OCA/web)) |
+| `web_dark_mode` | Per-user dark mode from the user menu ([Apps store](https://apps.odoo.com/apps/modules/18.0/web_dark_mode)) |
+| `web_theme_classic` | Visible form field borders and clearer required fields ([OCA](https://github.com/OCA/web)) |
 
-After install: hard-refresh the browser (`Ctrl+Shift+R`). Use the sidebar scheme toggle for dark mode in demo videos.
+Licenses: LGPL-3 (`web_responsive`) and AGPL-3 (`web_dark_mode`, `web_theme_classic`). Sources vendored under `addons/` from OCA commit on branch `18.0`.
 
-## Alternative: **AIRIV Linear** (data-dense / ops focus)
+### After login
 
-| | |
+1. Hard-refresh: **Ctrl+Shift+R**
+2. **Dark mode:** user menu (top right) → dark mode switch
+3. **Classic forms:** user menu → **Classic Theme** (or enable “Classic Theme Persistent” on the user form)
+
+## Optional alternatives
+
+| Theme | When to use |
 | --- | --- |
-| **Repo** | [arivonto/airiv_theme_linear](https://github.com/arivonto/airiv_theme_linear) (branch `18.0`) |
-| **Why it fits** | Linear / Raycast aesthetic, **compact list rows** and sticky headers — pairs well with warehouse pickings, quotations with margin %, and the KPI dashboard. |
-| **Depends** | `base`, `web` only |
-| **Install** | `make theme-airiv` then `make theme-install MODULE=airiv_theme_linear` |
+| [AIRIV Linear](https://github.com/arivonto/airiv_theme_linear) | Compact “Linear” lists; `make theme-airiv` |
+| [Saturn Backend](https://github.com/parabol123654/saturn-backend) | Full sidebar + app drawer (removed from this repo default; `make theme-saturn` if you want it back) |
 
-Only install **one** full backend theme at a time (Saturn vs AIRIV). Uninstall the other from **Apps** before switching.
+Only use **one** heavy full-theme module at a time alongside OCA.
 
-## Lighter touches (OCA, no full re-skin)
+## Compatibility
 
-From [OCA/web](https://github.com/OCA/web) branch `18.0`:
-
-- `web_theme_classic` — clearer form field borders (V17+ “invisible” fields).
-- `web_dark_mode` + `web_responsive` — dark toggle + mobile layout (does not replace the app menu).
-
-Good if you want subtle UX fixes without a theme module.
-
-## Not recommended for this project
-
-| Theme | Reason |
-| --- | --- |
-| **MuK Backend** | Multi-module stack; reported conflicts with OCA `web_responsive` on 18. |
-| **Neo Brutal** | Bold/brutalist — memorable but less “enterprise logistics” for IdooGroup-style interviews. |
-| **Odoo Enterprise themes** | N/A on Community Edition. |
-
-## Compatibility note
-
-Backend themes restyle the **web client only**. They do not change portal (`/my/orders`), PDF reports, or your OWL widgets inside `smart_fulfillment` — those keep working; only surrounding chrome/colors may shift.
+OCA modules restyle the **backend web client**. They do not replace `smart_fulfillment` OWL widgets, portal templates, or PDF reports.

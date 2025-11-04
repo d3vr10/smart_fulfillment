@@ -26,9 +26,10 @@ done
 
 echo "[sf-init] Installing / updating smart_fulfillment on database smart_fulfillment..."
 INSTALL_MODULES="smart_fulfillment"
-if [ -d /mnt/extra-addons/saturn_backend ]; then
-  INSTALL_MODULES="${INSTALL_MODULES},saturn_backend"
-  echo "[sf-init] Saturn Backend theme found — will install with smart_fulfillment."
+# OCA/web stack (community-standard UI: responsive + dark mode + readable forms)
+if [ -d /mnt/extra-addons/web_responsive ]; then
+  INSTALL_MODULES="${INSTALL_MODULES},web_responsive,web_dark_mode,web_theme_classic"
+  echo "[sf-init] OCA Web UI stack found — will install responsive, dark mode, and classic forms."
 fi
 odoo \
   --db_host=db \
