@@ -68,6 +68,10 @@ services:
       - ./scripts:/opt/sf-scripts:ro
       - sf-odoo-data:/var/lib/odoo
     command: ["odoo", "--db_host=db", "--db_user=odoo", "--db_password=odoo"]
+    networks:
+      default:
+        aliases:
+          - odoo
     mem_limit: 1536m
     cpus: 1.5
     restart: unless-stopped
@@ -85,6 +89,130 @@ services:
     restart: unless-stopped
     profiles: ["full"]
 
+  prometheus:
+    image: docker.io/prom/prometheus:v2.54.1
+    container_name: sf-prometheus
+    profiles: ["observability"]
+    pull_policy: never
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=7d
+      - --web.enable-lifecycle
+      - --web.external-url=http://localhost:9090/
+    volumes:
+      - ./observability/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./observability/prometheus/rules:/etc/prometheus/rules:ro
+      - sf-prometheus:/prometheus
+    ports:
+      - "127.0.0.1:9090:9090"
+    mem_limit: 384m
+    cpus: 0.4
+    restart: unless-stopped
+    depends_on:
+      - odoo
+      - blackbox
+      - postgres-exporter
+      - cadvisor
+      - alertmanager
+
+  alertmanager:
+    image: docker.io/prom/alertmanager:v0.27.0
+    container_name: sf-alertmanager
+    profiles: ["observability"]
+    pull_policy: never
+    entrypoint: ["/bin/sh", "/etc/alertmanager/docker-entrypoint.sh"]
+    environment:
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-changeme}
+      TELEGRAM_CHAT_ID: ${TELEGRAM_CHAT_ID:-0}
+    volumes:
+      - ./observability/alertmanager/alertmanager.yml.tpl:/etc/alertmanager/alertmanager.yml.tpl:ro
+      - ./observability/alertmanager/docker-entrypoint.sh:/etc/alertmanager/docker-entrypoint.sh:ro
+      - sf-alertmanager:/alertmanager
+    ports:
+      - "127.0.0.1:9093:9093"
+    mem_limit: 64m
+    cpus: 0.2
+    restart: unless-stopped
+
+  grafana:
+    image: docker.io/grafana/grafana:11.3.1
+    container_name: sf-grafana
+    profiles: ["observability"]
+    pull_policy: never
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-admin}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_SERVER_ROOT_URL: http://localhost:3000
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/smart-fulfillment/sf-app.json
+    volumes:
+      - ./observability/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./observability/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - sf-grafana:/var/lib/grafana
+    ports:
+      - "127.0.0.1:3000:3000"
+    mem_limit: 192m
+    cpus: 0.3
+    restart: unless-stopped
+    depends_on:
+      - prometheus
+
+  postgres-exporter:
+    image: docker.io/prometheuscommunity/postgres-exporter:v0.16.0
+    container_name: sf-postgres-exporter
+    profiles: ["observability"]
+    pull_policy: never
+    environment:
+      DATA_SOURCE_NAME: postgresql://odoo:odoo@db:5432/smart_fulfillment?sslmode=disable
+      PG_EXPORTER_EXTEND_QUERY_PATH: /etc/postgres_exporter/queries.yml
+    volumes:
+      - ./observability/postgres-exporter/queries.yml:/etc/postgres_exporter/queries.yml:ro
+    mem_limit: 64m
+    cpus: 0.15
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+
+  blackbox:
+    image: docker.io/prom/blackbox-exporter:v0.25.0
+    container_name: sf-blackbox
+    profiles: ["observability"]
+    pull_policy: never
+    command:
+      - --config.file=/etc/blackbox/config.yml
+    volumes:
+      - ./observability/blackbox/config.yml:/etc/blackbox/config.yml:ro
+    mem_limit: 32m
+    cpus: 0.1
+    restart: unless-stopped
+
+  cadvisor:
+    image: gcr.io/cadvisor/cadvisor:v0.47.2
+    container_name: sf-cadvisor
+    profiles: ["observability"]
+    pull_policy: never
+    privileged: true
+    command:
+      - --docker_only=true
+      - --housekeeping_interval=30s
+      - --store_container_labels=false
+      - --disable_metrics=percpu,sched,tcp,udp,disk,diskIO,process
+    volumes:
+      - /:/rootfs:ro
+      - /var/run:/var/run:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - /sys:/sys:ro
+      - /var/lib/docker/:/var/lib/docker:ro
+    mem_limit: 192m
+    cpus: 0.3
+    restart: unless-stopped
+
 volumes:
   sf-pgdata:
   sf-odoo-data:
+  sf-prometheus:
+  sf-alertmanager:
+  sf-grafana:

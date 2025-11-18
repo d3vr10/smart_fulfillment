@@ -1,0 +1,40 @@
+# Avoid SQL FILTER — postgres-exporter treats FILTER as its own DSL keyword.
+
+pg_database_size:
+  query: |
+    SELECT datname, pg_database_size(datname) AS size_bytes
+    FROM pg_database
+    WHERE datistemplate = false
+  master: true
+  metrics:
+    - datname:
+        usage: "LABEL"
+        description: "Database name"
+    - size_bytes:
+        usage: "GAUGE"
+        description: "Database size in bytes"
+
+pg_stat_activity_odoo:
+  query: |
+    SELECT
+      SUM(CASE WHEN state = 'active' THEN 1 ELSE 0 END) AS active,
+      SUM(CASE WHEN state = 'idle in transaction' THEN 1 ELSE 0 END) AS idle_in_transaction,
+      SUM(CASE WHEN wait_event_type = 'Lock' THEN 1 ELSE 0 END) AS waiting_locks,
+      COALESCE(MAX(EXTRACT(EPOCH FROM (now() - xact_start))), 0) AS longest_tx_seconds
+    FROM pg_stat_activity
+    WHERE datname = current_database()
+      AND pid <> pg_backend_pid()
+  master: true
+  metrics:
+    - active:
+        usage: "GAUGE"
+        description: "Active backends"
+    - idle_in_transaction:
+        usage: "GAUGE"
+        description: "Idle-in-transaction backends"
+    - waiting_locks:
+        usage: "GAUGE"
+        description: "Backends waiting on a lock"
+    - longest_tx_seconds:
+        usage: "GAUGE"
+        description: "Age of the oldest open transaction"

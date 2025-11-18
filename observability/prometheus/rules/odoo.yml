@@ -1,0 +1,132 @@
+groups:
+  - name: odoo.availability
+    rules:
+      - alert: OdooDown
+        expr: up{job="odoo"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Odoo /metrics is not being scraped"
+          description: "Prometheus cannot reach Odoo on :8069/metrics for 1 minute."
+
+      - alert: OdooHttpUnhealthy
+        expr: probe_success{job="odoo-http"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Odoo HTTP probe failed ({{ $labels.instance }})"
+          description: "Blackbox GET {{ $labels.instance }} is not returning HTTP 2xx."
+
+      - alert: PostgresDown
+        expr: up{job="postgres"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Postgres exporter is down"
+          description: "Cannot scrape postgres-exporter. Database or exporter may be down."
+
+  - name: odoo.resources
+    rules:
+      - alert: OdooHighMemory
+        expr: container_memory_working_set_bytes{name="sf-odoo"} > 1400000000
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Odoo container memory above 1.4 GiB"
+          description: "Working set is {{ $value | humanize1024 }}. Limit is 1.5 GiB — risk of OOM."
+
+      - alert: PostgresHighMemory
+        expr: container_memory_working_set_bytes{name="sf-postgres"} > 450000000
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Postgres container memory above 450 MiB"
+          description: "Working set is {{ $value | humanize1024 }}. Limit is 512 MiB."
+
+      - alert: PostgresConnectionsHigh
+        expr: pg_stat_database_numbackends{datname="smart_fulfillment"} > 32
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Postgres has more than 32 backends"
+          description: "{{ $value }} connections on smart_fulfillment (max_connections=40)."
+
+      - alert: PostgresLongTransaction
+        expr: pg_stat_activity_odoo_longest_tx_seconds > 300
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Postgres transaction older than 5 minutes"
+          description: "Oldest xact_start is {{ $value }}s. Check idle-in-transaction and locks."
+
+      - alert: OdooMetricsSlow
+        expr: odoo_metrics_scrape_seconds > 2
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Odoo /metrics scrape is slow"
+          description: "Controller took {{ $value }}s (budget 2s). SQL on /metrics may be blocking."
+
+  - name: odoo.behavior
+    rules:
+      - alert: OdooCronOverdue
+        expr: odoo_cron_jobs{state="overdue"} > 0
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Odoo cron jobs are overdue"
+          description: "{{ $value }} scheduled actions have nextcall more than 10 minutes in the past."
+
+      - alert: OdooMailBacklog
+        expr: odoo_mail_mail{state="outgoing"} > 20
+        for: 15m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Mail queue backlog"
+          description: "{{ $value }} messages stuck in outgoing. Check SMTP / ir.mail_server."
+
+      - alert: OdooMailExceptions
+        expr: odoo_mail_mail{state="exception"} > 0
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Mail send exceptions"
+          description: "{{ $value }} mail.mail rows in exception state."
+
+      - alert: SfWebhookFailures
+        expr: odoo_sf_log{direction="outbound",state="failed"} > 0
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Smart Fulfillment 3PL webhooks failing"
+          description: "{{ $value }} outbound sf.log rows in failed. Check webhook URL and Integration Log."
+
+      - alert: SfWebhookPendingStuck
+        expr: odoo_sf_log{direction="outbound",state="pending"} > 5
+        for: 20m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Outbound webhooks stuck pending"
+          description: "{{ $value }} webhooks queued but not delivered. Cron retry may be stalled."
+
+      - alert: OdooDelayedDeliveries
+        expr: odoo_stock_picking_delayed > 5
+        for: 30m
+        labels:
+          severity: info
+        annotations:
+          summary: "Warehouse delayed outgoing pickings"
+          description: "{{ $value }} outgoing transfers are past scheduled_date."
