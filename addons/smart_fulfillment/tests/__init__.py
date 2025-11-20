@@ -5,3 +5,4 @@ from . import test_replenishment
 from . import test_kpis
 from . import test_webhook
 from . import test_shipment_api
+from . import test_metrics

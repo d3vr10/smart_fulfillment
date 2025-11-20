@@ -2,3 +2,4 @@
 
 from . import shipment_api
 from . import portal
+from . import metrics
