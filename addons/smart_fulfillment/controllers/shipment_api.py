@@ -5,7 +5,7 @@ import hmac
 import json
 import logging
 
-from odoo import SUPERUSER_ID, http
+from odoo import SUPERUSER_ID, fields, http
 from odoo.http import request
 
 _logger = logging.getLogger(__name__)
@@ -46,15 +46,26 @@ class ShipmentStatusController(http.Controller):
         if not company:
             return
         try:
+            ok = http_status < 400
             request.env["sf.log"].sudo().create(
                 {
                     "direction": "inbound",
-                    "state": "done" if http_status < 400 else "failed",
+                    "state": "done" if ok else "failed",
                     "company_id": company.id,
                     "picking_id": picking.id if picking else False,
                     "sale_order_id": sale.id if sale else False,
                     "url": "/api/v1/shipment/status",
                     "http_status": http_status,
+                    "attempt_count": 1,
+                    "attempt_history": [
+                        {
+                            "n": 1,
+                            "at": fields.Datetime.to_string(fields.Datetime.now()),
+                            "ok": ok,
+                            "http_status": http_status,
+                            "error": error or None,
+                        }
+                    ],
                     "payload": (raw or "")[:8000],
                     "error_message": error or False,
                 }

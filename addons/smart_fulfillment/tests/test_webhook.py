@@ -36,3 +36,18 @@ class TestWebhook(SmartFulfillmentCase):
         log.action_dispatch_outbound()
         self.assertIn(log.state, ("pending", "failed"))
         self.assertGreaterEqual(log.attempt_count, 1)
+        self.assertTrue(log.attempt_history)
+        self.assertEqual(log.attempt_history[-1]["n"], log.attempt_count)
+        self.assertFalse(log.attempt_history[-1]["ok"])
+
+    def test_inbound_dispatch_is_noop(self):
+        log = self.env["sf.log"].create(
+            {
+                "direction": "inbound",
+                "state": "done",
+                "http_status": 200,
+                "company_id": self.company.id,
+            }
+        )
+        self.assertFalse(log.action_dispatch_outbound())
+        self.assertEqual(log.attempt_count, 0)

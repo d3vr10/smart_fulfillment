@@ -48,19 +48,31 @@ class SfLog(models.Model):
     url = fields.Char()
     http_status = fields.Integer()
     attempt_count = fields.Integer(default=0)
+    attempt_history = fields.Json(
+        default=list,
+        help="Append-only list of real dispatch/receive events. Never synthesized.",
+    )
     payload = fields.Text()
     response_body = fields.Text()
     error_message = fields.Text()
 
-    @api.depends("direction", "picking_id", "state")
+    MAX_ATTEMPTS = 5
+
+    @api.depends("direction", "picking_id")
     def _compute_name(self):
         for rec in self:
             target = rec.picking_id.name or rec.sale_order_id.name or "#"
-            rec.name = "%s %s [%s]" % (
-                rec.direction or "log",
-                target,
-                rec.state or "new",
-            )
+            rec.name = "%s %s" % (rec.direction or "log", target)
+
+    def _history_plus(self, event):
+        """Return attempt_history with one factual event appended."""
+        self.ensure_one()
+        history = list(self.attempt_history or [])
+        event = dict(event)
+        event.setdefault("n", (self.attempt_count or 0) + 1)
+        event.setdefault("at", fields.Datetime.to_string(fields.Datetime.now()))
+        history.append(event)
+        return history
 
     def _queue_outbound(self, picking, payload):
         company = picking.company_id
@@ -92,20 +104,27 @@ class SfLog(models.Model):
 
     def action_dispatch_outbound(self):
         self.ensure_one()
+        if self.direction != "outbound":
+            return False
         if not self.url:
             self.state = "skipped"
-            return
+            return False
         if not requests:
+            attempts = self.attempt_count + 1
+            err = "Python requests library is not available."
             self.write(
                 {
                     "state": "failed",
-                    "error_message": "Python requests library is not available.",
-                    "attempt_count": self.attempt_count + 1,
+                    "error_message": err,
+                    "attempt_count": attempts,
+                    "attempt_history": self._history_plus(
+                        {"n": attempts, "ok": False, "error": err}
+                    ),
                 }
             )
-            return
+            return False
         timeout = self.company_id.sf_webhook_timeout or 5
-        headers = {"Content-Type": "application/json", "User-Agent": "smart_fulfillment/18.0"}
+        headers = {"Content-Type": "application/json", "User-Agent": "smart_fulfillment/20.0"}
         try:
             response = requests.post(
                 self.url,
@@ -113,25 +132,42 @@ class SfLog(models.Model):
                 headers=headers,
                 timeout=timeout,
             )
-            vals = {
-                "attempt_count": self.attempt_count + 1,
-                "http_status": response.status_code,
-                "response_body": (response.text or "")[:4000],
-            }
-            if 200 <= response.status_code < 300:
-                vals["state"] = "done"
-                vals["error_message"] = False
-            else:
-                vals["state"] = "failed" if self.attempt_count + 1 >= 5 else "pending"
-                vals["error_message"] = "HTTP %s" % response.status_code
-            self.write(vals)
-        except Exception as exc:  # noqa: BLE001 — must never raise into the cron
-            _logger.warning("Webhook dispatch failed for %s: %s", self.id, exc)
             attempts = self.attempt_count + 1
+            ok = 200 <= response.status_code < 300
+            err = False if ok else "HTTP %s" % response.status_code
+            if ok:
+                next_state = "done"
+            else:
+                next_state = "failed" if attempts >= self.MAX_ATTEMPTS else "pending"
             self.write(
                 {
                     "attempt_count": attempts,
-                    "state": "failed" if attempts >= 5 else "pending",
-                    "error_message": str(exc)[:2000],
+                    "http_status": response.status_code,
+                    "response_body": (response.text or "")[:4000],
+                    "state": next_state,
+                    "error_message": err,
+                    "attempt_history": self._history_plus(
+                        {
+                            "n": attempts,
+                            "ok": ok,
+                            "http_status": response.status_code,
+                            "error": err or None,
+                        }
+                    ),
                 }
             )
+        except Exception as exc:  # noqa: BLE001 — must never raise into the cron
+            _logger.warning("Webhook dispatch failed for %s: %s", self.id, exc)
+            attempts = self.attempt_count + 1
+            err = str(exc)[:2000]
+            self.write(
+                {
+                    "attempt_count": attempts,
+                    "state": "failed" if attempts >= self.MAX_ATTEMPTS else "pending",
+                    "error_message": err,
+                    "attempt_history": self._history_plus(
+                        {"n": attempts, "ok": False, "error": err}
+                    ),
+                }
+            )
+        return True

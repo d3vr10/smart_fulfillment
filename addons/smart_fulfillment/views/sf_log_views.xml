@@ -24,7 +24,7 @@
             <form string="Integration Log" create="0">
                 <header>
                     <button name="action_dispatch_outbound" type="object" string="Retry now"
-                            invisible="direction != 'outbound' or state == 'done'"
+                            invisible="direction != 'outbound' or state not in ('pending', 'failed')"
                             groups="smart_fulfillment.group_sf_manager"
                             class="btn-primary"/>
                     <field name="state" widget="statusbar" statusbar_visible="pending,done,failed,skipped"/>
@@ -49,6 +49,9 @@
                     </group>
                     <group string="Response">
                         <field name="response_body" widget="text" colspan="2" nolabel="1"/>
+                    </group>
+                    <group string="Attempt history">
+                        <field name="attempt_history" colspan="2" nolabel="1"/>
                     </group>
                 </sheet>
             </form>

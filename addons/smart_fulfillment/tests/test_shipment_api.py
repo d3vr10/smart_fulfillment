@@ -81,3 +81,14 @@ class TestShipmentApi(HttpCase):
         )
         self.assertTrue(log)
         self.assertEqual(log.http_status, 200)
+
+    def test_simulate_3pl_wizard(self):
+        action = self.picking.action_sf_simulate_3pl()
+        self.assertEqual(action["res_model"], "sf.simulate.3pl.wizard")
+        wizard = self.env["sf.simulate.3pl.wizard"].with_context(
+            **action["context"]
+        ).create({})
+        wizard.action_apply()
+        self.picking.invalidate_recordset()
+        self.assertTrue(self.picking.carrier_tracking_ref)
+        self.assertTrue(self.picking.sf_last_status_at)
