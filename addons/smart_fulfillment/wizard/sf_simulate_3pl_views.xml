@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_sf_simulate_3pl_wizard" model="ir.ui.view">
+        <field name="name">sf.simulate.3pl.wizard.form</field>
+        <field name="model">sf.simulate.3pl.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Simulate 3PL update">
+                <group>
+                    <field name="picking_id" readonly="1"/>
+                    <field name="status"/>
+                    <field name="tracking_ref"/>
+                    <field name="note"/>
+                </group>
+                <p class="text-muted">
+                    This writes the same payload a real 3PL would POST to
+                    /api/v1/shipment/status. Use it in demos when no carrier account is configured.
+                </p>
+                <footer>
+                    <button name="action_apply" type="object" string="Apply update" class="btn-primary"/>
+                    <button string="Cancel" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_sf_simulate_3pl" model="ir.actions.act_window">
+        <field name="name">Simulate 3PL update</field>
+        <field name="res_model">sf.simulate.3pl.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

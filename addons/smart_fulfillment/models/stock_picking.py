@@ -112,6 +112,22 @@ class StockPicking(models.Model):
             "company": self.company_id.name,
         }
 
+    def action_sf_simulate_3pl(self):
+        self.ensure_one()
+        return {
+            "type": "ir.actions.act_window",
+            "name": self.env._("Simulate 3PL update"),
+            "res_model": "sf.simulate.3pl.wizard",
+            "view_mode": "form",
+            "target": "new",
+            "context": {
+                "default_picking_id": self.id,
+                "default_tracking_ref": self.carrier_tracking_ref
+                or "1Z-DEMO-%s" % (self.id,),
+                "default_status": self.sf_shipment_status or "in_transit",
+            },
+        }
+
     def _sf_apply_tracking_update(self, tracking_ref, status, note=None):
         """Apply an inbound 3PL payload. Called from the public controller via sudo."""
         self.ensure_one()

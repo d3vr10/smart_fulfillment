@@ -5,6 +5,14 @@
         <field name="model">stock.picking</field>
         <field name="inherit_id" ref="stock.view_picking_form"/>
         <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_sf_simulate_3pl"
+                        type="object"
+                        string="Simulate 3PL update"
+                        class="btn-secondary"
+                        groups="smart_fulfillment.group_sf_user"
+                        invisible="picking_type_code != 'outgoing' or state == 'cancel'"/>
+            </xpath>
             <xpath expr="//field[@name='partner_id']" position="after">
                 <field name="sf_shipment_status"/>
                 <field name="sf_last_status_at"/>
@@ -25,6 +33,74 @@
                        decoration-danger="sf_shipment_status == 'exception'"
                        decoration-info="sf_shipment_status in ('in_transit', 'out_for_delivery')"/>
             </xpath>
+        </field>
+    </record>
+
+    <record id="view_picking_search_smart_fulfillment" model="ir.ui.view">
+        <field name="name">stock.picking.search.smart.fulfillment</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.view_picking_internal_search"/>
+        <field name="arch" type="xml">
+            <xpath expr="//filter[@name='available']" position="after">
+                <separator/>
+                <filter name="sf_delayed" string="Delayed"
+                        domain="[('scheduled_date', '&lt;', datetime.datetime.now()), ('state', 'not in', ('done', 'cancel'))]"/>
+                <filter name="sf_exception" string="3PL exception"
+                        domain="[('sf_shipment_status', '=', 'exception')]"/>
+                <filter name="sf_in_transit" string="In transit"
+                        domain="[('sf_shipment_status', '=', 'in_transit')]"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="action_sf_deliveries" model="ir.actions.act_window">
+        <field name="name">Deliveries</field>
+        <field name="res_model">stock.picking</field>
+        <field name="view_mode">list,form,kanban,calendar</field>
+        <field name="domain">[('picking_type_code', '=', 'outgoing')]</field>
+        <field name="context">{'default_picking_type_code': 'outgoing', 'contact_display': 'partner_address', 'search_default_available': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No outgoing deliveries yet</p>
+            <p>
+                Confirm a quotation in Sales to create a delivery automatically,
+                or create one here from a delivery operation type.
+            </p>
+        </field>
+    </record>
+
+    <record id="action_sf_deliveries_delayed" model="ir.actions.act_window">
+        <field name="name">Delayed deliveries</field>
+        <field name="res_model">stock.picking</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[
+            ('picking_type_code', '=', 'outgoing'),
+            ('state', 'not in', ('done', 'cancel')),
+            ('scheduled_date', '&lt;', datetime.datetime.now()),
+        ]</field>
+    </record>
+
+    <record id="action_sf_deliveries_ready" model="ir.actions.act_window">
+        <field name="name">Ready to ship</field>
+        <field name="res_model">stock.picking</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('picking_type_code', '=', 'outgoing'), ('state', '=', 'assigned')]</field>
+    </record>
+
+    <record id="action_sf_deliveries_exception" model="ir.actions.act_window">
+        <field name="name">3PL exceptions</field>
+        <field name="res_model">stock.picking</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('picking_type_code', '=', 'outgoing'), ('sf_shipment_status', '=', 'exception')]</field>
+    </record>
+
+    <record id="action_sf_replenishment_pos" model="ir.actions.act_window">
+        <field name="name">Replenishment POs</field>
+        <field name="res_model">purchase.order</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('origin', 'ilike', 'Smart Fulfillment replenishment')]</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No draft replenishment purchases</p>
+            <p>The nightly cron drafts POs when forecast stock would fall below the reordering rule.</p>
         </field>
     </record>
 </odoo>

@@ -3,7 +3,7 @@
 
 {
     "name": "Smart Fulfillment",
-    "version": "18.0.1.0.0",
+    "version": "18.0.1.0.1",
     "category": "Inventory/Delivery",
     "summary": "Margin-aware quoting, lead-time replenishment, and 3PL shipment webhooks",
     "description": "Margin-aware quoting, lead-time replenishment, 3PL webhooks, OWL KPIs.",
@@ -26,6 +26,7 @@
         "security/ir.model.access.csv",
         "data/ir_cron_data.xml",
         "wizard/sf_margin_approval_views.xml",
+        "wizard/sf_simulate_3pl_views.xml",
         "views/sf_carrier_rate_views.xml",
         "views/sf_log_views.xml",
         "views/sale_order_views.xml",
