@@ -1,0 +1,18 @@
+.o_main_navbar .o_menu_brand .sf-app-brand-mark {
+    width: 1.35rem;
+    height: 1.35rem;
+    margin-right: 0.35rem;
+    vertical-align: -0.2em;
+}
+
+.sf-kpi__brand {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+
+    img {
+        width: 2rem;
+        height: 2rem;
+        border-radius: 0.45rem;
+    }
+}

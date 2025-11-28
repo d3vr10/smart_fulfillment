@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="sf_webclient_branding" inherit_id="web.webclient_bootstrap">
+        <xpath expr="//t[@t-set='html_data']" position="before">
+            <t t-set="x_icon" t-value="'/smart_fulfillment/static/src/img/favicon.ico'"/>
+            <t t-set="title">Smart Fulfillment</t>
+        </xpath>
+        <xpath expr="//meta[@name='theme-color']" position="attributes">
+            <attribute name="content">#163d63</attribute>
+        </xpath>
+        <xpath expr="//link[@rel='apple-touch-icon']" position="attributes">
+            <attribute name="href">/smart_fulfillment/static/src/img/icon-180.png</attribute>
+        </xpath>
+    </template>
+
+    <template id="sf_frontend_favicon" inherit_id="web.frontend_layout">
+        <xpath expr="//meta[@name='viewport']" position="before">
+            <t t-set="x_icon" t-value="'/smart_fulfillment/static/src/img/favicon.ico'"/>
+        </xpath>
+    </template>
+
+    <template id="sf_login_branding" inherit_id="web.login_layout">
+        <xpath expr="//div[hasclass('card-body')]/.." position="attributes">
+            <attribute name="style">max-width: 340px;</attribute>
+        </xpath>
+        <xpath expr="//div[hasclass('card-body')]/div[hasclass('text-center')]" position="inside">
+            <p class="sf-login-tagline text-muted small mb-0 mt-2">
+                Margin-aware warehouse operations
+            </p>
+        </xpath>
+        <xpath expr="//div[hasclass('card-body')]//img" position="replace">
+            <img src="/smart_fulfillment/static/src/img/logo.png"
+                 alt="Smart Fulfillment"
+                 class="sf-login-logo"/>
+        </xpath>
+    </template>
+</odoo>

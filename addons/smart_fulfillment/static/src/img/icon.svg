@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Smart Fulfillment">
+  <defs>
+    <linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#163d63"/>
+      <stop offset="100%" style="stop-color:#2a7ab8"/>
+    </linearGradient>
+  </defs>
+  <rect width="256" height="256" rx="56" fill="url(#g)"/>
+  <path d="M72 88h112l28 32v76a14 14 0 0 1-14 14H58a14 14 0 0 1-14-14V102a14 14 0 0 1 14-14z" fill="#fff"/>
+  <path d="M152 88v32h32" fill="none" stroke="#163d63" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M82 132l36 36 56-58" fill="none" stroke="#1a8f5c" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M178 108l38-22 12 20-38 22z" fill="#f4b942"/>
+</svg>

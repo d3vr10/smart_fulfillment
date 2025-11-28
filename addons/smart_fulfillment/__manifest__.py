@@ -3,7 +3,7 @@
 
 {
     "name": "Smart Fulfillment",
-    "version": "18.0.1.0.1",
+    "version": "18.0.1.0.2",
     "category": "Inventory/Delivery",
     "summary": "Margin-aware quoting, lead-time replenishment, and 3PL shipment webhooks",
     "description": "Margin-aware quoting, lead-time replenishment, 3PL webhooks, OWL KPIs.",
@@ -11,6 +11,7 @@
     "website": "https://github.com/d3vr10/smart_fulfillment",
     "license": "LGPL-3",
     "depends": [
+        "web",
         "sale_management",
         "sale_stock",
         "stock",
@@ -25,6 +26,7 @@
         "security/sf_security.xml",
         "security/ir.model.access.csv",
         "data/ir_cron_data.xml",
+        "data/sf_branding.xml",
         "wizard/sf_margin_approval_views.xml",
         "wizard/sf_simulate_3pl_views.xml",
         "views/sf_carrier_rate_views.xml",
@@ -34,6 +36,7 @@
         "views/res_config_settings_views.xml",
         "views/res_users_views.xml",
         "views/menus.xml",
+        "views/web_branding.xml",
         "views/portal_templates.xml",
         "report/delivery_slip.xml",
     ],
@@ -42,12 +45,16 @@
     ],
     "assets": {
         "web.assets_backend": [
+            "smart_fulfillment/static/src/scss/branding_backend.scss",
             "smart_fulfillment/static/src/components/sf_margin_widget/sf_margin_widget.js",
             "smart_fulfillment/static/src/components/sf_margin_widget/sf_margin_widget.xml",
             "smart_fulfillment/static/src/components/sf_margin_widget/sf_margin_widget.scss",
             "smart_fulfillment/static/src/components/sf_kpi_dashboard/sf_kpi_dashboard.js",
             "smart_fulfillment/static/src/components/sf_kpi_dashboard/sf_kpi_dashboard.xml",
             "smart_fulfillment/static/src/components/sf_kpi_dashboard/sf_kpi_dashboard.scss",
+        ],
+        "web.assets_frontend": [
+            "smart_fulfillment/static/src/scss/branding_frontend.scss",
         ],
     },
     "post_init_hook": "post_init_hook",
