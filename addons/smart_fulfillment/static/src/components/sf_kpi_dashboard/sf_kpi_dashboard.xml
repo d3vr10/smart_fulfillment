@@ -3,26 +3,51 @@
     <t t-name="smart_fulfillment.SfKpiDashboard">
         <div class="sf-kpi o_action">
             <div class="sf-kpi__header">
-                <h1>Warehouse fulfillment</h1>
+                <div class="sf-kpi__brand">
+                    <img src="/smart_fulfillment/static/src/img/icon-256.png" alt="Smart Fulfillment"/>
+                    <h1>Warehouse fulfillment</h1>
+                </div>
                 <button class="btn btn-secondary" t-on-click="refresh">Refresh</button>
+            </div>
+            <p class="sf-kpi__hint">
+                Confirm a quotation to create a delivery. KPI cards are filters, not the only entry point —
+                use Operations in the left menu for Quotations and Deliveries.
+            </p>
+            <div class="sf-kpi__nav">
+                <button class="btn btn-primary" t-on-click="openQuotations">
+                    New quotation
+                </button>
+                <button class="btn btn-primary" t-on-click="openDeliveries">
+                    All deliveries
+                </button>
+                <button class="btn btn-secondary" t-on-click="openReplenishment">
+                    Replenishment POs
+                </button>
+                <button class="btn btn-secondary" t-on-click="openLogs">
+                    Integration log
+                </button>
             </div>
             <p t-if="state.loading" class="text-muted">Loading KPIs…</p>
             <div class="sf-kpi__cards" t-if="!state.loading">
-                <button class="sf-kpi__card" t-on-click="openPickings">
+                <button class="sf-kpi__card" t-on-click="openDelayed">
                     <span class="sf-kpi__value" t-esc="state.kpis.delayed_outgoing"/>
                     <span class="sf-kpi__label">Delayed outgoing</span>
+                    <span class="sf-kpi__hint-sm">Open filtered deliveries</span>
                 </button>
-                <button class="sf-kpi__card" t-on-click="openPickings">
+                <button class="sf-kpi__card" t-on-click="openReady">
                     <span class="sf-kpi__value" t-esc="count(state.kpis.pickings_by_state, 'assigned')"/>
                     <span class="sf-kpi__label">Ready to ship</span>
+                    <span class="sf-kpi__hint-sm">Open filtered deliveries</span>
                 </button>
-                <button class="sf-kpi__card" t-on-click="openPickings">
+                <button class="sf-kpi__card" t-on-click="openExceptions">
                     <span class="sf-kpi__value" t-esc="count(state.kpis.open_by_3pl_status, 'exception')"/>
                     <span class="sf-kpi__label">3PL exceptions</span>
+                    <span class="sf-kpi__hint-sm">Open filtered deliveries</span>
                 </button>
-                <button class="sf-kpi__card sf-kpi__card--warn" t-on-click="openQuotes">
+                <button class="sf-kpi__card sf-kpi__card--warn" t-on-click="openBlockedQuotes">
                     <span class="sf-kpi__value" t-esc="marginCount('block')"/>
                     <span class="sf-kpi__label">Quotes below floor</span>
+                    <span class="sf-kpi__hint-sm">Open blocked quotations</span>
                 </button>
             </div>
         </div>

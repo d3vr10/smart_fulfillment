@@ -30,12 +30,40 @@ export class SfKpiDashboard extends Component {
         this.state.loading = false;
     }
 
-    openPickings() {
-        this.action.doAction("stock.action_picking_tree_outgoing");
+    openAction(xmlId) {
+        this.action.doAction(xmlId);
     }
 
-    openQuotes() {
-        this.action.doAction("sale.action_quotations_with_onboarding");
+    openQuotations() {
+        this.openAction("smart_fulfillment.action_sf_quotations");
+    }
+
+    openDeliveries() {
+        this.openAction("smart_fulfillment.action_sf_deliveries");
+    }
+
+    openReplenishment() {
+        this.openAction("smart_fulfillment.action_sf_replenishment_pos");
+    }
+
+    openLogs() {
+        this.openAction("smart_fulfillment.action_sf_log");
+    }
+
+    openDelayed() {
+        this.openAction("smart_fulfillment.action_sf_deliveries_delayed");
+    }
+
+    openReady() {
+        this.openAction("smart_fulfillment.action_sf_deliveries_ready");
+    }
+
+    openExceptions() {
+        this.openAction("smart_fulfillment.action_sf_deliveries_exception");
+    }
+
+    openBlockedQuotes() {
+        this.openAction("smart_fulfillment.action_sf_quotes_below_floor");
     }
 
     count(map, key) {
