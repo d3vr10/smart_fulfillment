@@ -17,9 +17,62 @@
               action="action_sf_kpi_dashboard"
               sequence="1"/>
 
+    <menuitem id="menu_sf_operations"
+              name="Operations"
+              parent="menu_sf_root"
+              sequence="5"/>
+
+    <menuitem id="menu_sf_quotations"
+              name="Quotations"
+              parent="menu_sf_operations"
+              action="action_sf_quotations"
+              sequence="10"/>
+
+    <menuitem id="menu_sf_quotes_floor"
+              name="Quotes below floor"
+              parent="menu_sf_operations"
+              action="action_sf_quotes_below_floor"
+              sequence="11"/>
+
+    <menuitem id="menu_sf_deliveries"
+              name="Deliveries"
+              parent="menu_sf_operations"
+              action="action_sf_deliveries"
+              sequence="20"/>
+
+    <menuitem id="menu_sf_deliveries_ready"
+              name="Ready to ship"
+              parent="menu_sf_operations"
+              action="action_sf_deliveries_ready"
+              sequence="21"/>
+
+    <menuitem id="menu_sf_deliveries_delayed"
+              name="Delayed"
+              parent="menu_sf_operations"
+              action="action_sf_deliveries_delayed"
+              sequence="22"/>
+
+    <menuitem id="menu_sf_deliveries_exception"
+              name="3PL exceptions"
+              parent="menu_sf_operations"
+              action="action_sf_deliveries_exception"
+              sequence="23"/>
+
+    <menuitem id="menu_sf_replenishment_pos"
+              name="Replenishment POs"
+              parent="menu_sf_operations"
+              action="action_sf_replenishment_pos"
+              sequence="30"/>
+
+    <menuitem id="menu_sf_config"
+              name="Configuration"
+              parent="menu_sf_root"
+              sequence="80"
+              groups="smart_fulfillment.group_sf_manager"/>
+
     <menuitem id="menu_sf_rates"
               name="Carrier Rate Cards"
-              parent="menu_sf_root"
+              parent="menu_sf_config"
               action="action_sf_carrier_rate"
               sequence="10"
               groups="smart_fulfillment.group_sf_manager"/>
@@ -28,11 +81,11 @@
               name="Integration Log"
               parent="menu_sf_root"
               action="action_sf_log"
-              sequence="20"/>
+              sequence="70"/>
 
     <menuitem id="menu_sf_settings"
               name="Settings"
-              parent="menu_sf_root"
+              parent="menu_sf_config"
               action="action_sf_config_settings"
               sequence="90"
               groups="smart_fulfillment.group_sf_manager"/>
