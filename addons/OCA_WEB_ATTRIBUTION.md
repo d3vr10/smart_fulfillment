@@ -1,6 +1,8 @@
 # OCA Web modules (vendored)
 
-Copied from https://github.com/OCA/web branch `18.0`:
+After `make theme-oca`, modules are copied from https://github.com/OCA/web branch **`20.0`** (replace vendored copy; do not commit 18.0 trees on Odoo 20):
+
+Historical note — previously branch `18.0`:
 
 - `web_responsive` (LGPL-3)
 - `web_dark_mode` (AGPL-3)

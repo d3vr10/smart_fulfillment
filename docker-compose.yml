@@ -1,5 +1,4 @@
-# Lightweight Odoo 18 + Postgres stack for an 8GB / i3 laptop.
-# Recruiter shortcut: `make demo`
+# Odoo 20 + Postgres. First run: `make demo`.
 
 services:
   db:
@@ -29,7 +28,7 @@ services:
     cpus: 0.75
 
   odoo-init:
-    image: odoo:18.0-20261203
+    image: odoo:20.0-20261203
     container_name: sf-odoo-init
     depends_on:
       db:
@@ -38,6 +37,7 @@ services:
       HOST: db
       USER: odoo
       PASSWORD: odoo
+      ODOO_LANG: ${ODOO_LANG:-es_ES}
     volumes:
       - ./addons:/mnt/extra-addons:ro
       - ./config/odoo.conf:/etc/odoo/odoo.conf:ro
@@ -50,7 +50,7 @@ services:
     profiles: ["init"]
 
   odoo:
-    image: odoo:18.0-20261203
+    image: odoo:20.0-20261203
     container_name: sf-odoo
     depends_on:
       db:
@@ -59,6 +59,7 @@ services:
       HOST: db
       USER: odoo
       PASSWORD: odoo
+      ODOO_LANG: ${ODOO_LANG:-es_ES}
     ports:
       - "8069:8069"
     volumes:

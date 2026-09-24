@@ -8,7 +8,7 @@ THEME_MODULE ?= web_dark_mode
 	theme-oca theme-saturn theme-airiv theme-install
 
 help:
-	@echo "smart_fulfillment — Odoo 18 demo"
+	@echo "smart_fulfillment — Odoo 20 demo"
 	@echo "  make demo     First-time: init DB + start Odoo (http://localhost:8069)"
 	@echo "  make up       Start Postgres + Odoo"
 	@echo "  make init     Create/update DB and install the module with demo data"
@@ -69,19 +69,19 @@ webhook:
 
 theme-oca:
 	rm -rf addons/web_responsive addons/web_dark_mode addons/web_theme_classic
-	git clone --depth 1 --branch 18.0 https://github.com/OCA/web.git /tmp/oca-web-dl
+	git clone --depth 1 --branch 20.0 https://github.com/OCA/web.git /tmp/oca-web-dl
 	cp -a /tmp/oca-web-dl/web_responsive /tmp/oca-web-dl/web_dark_mode /tmp/oca-web-dl/web_theme_classic addons/
 	@echo "OCA web UI modules ready — run: make theme-install THEME_MODULES=$(THEME_MODULES)"
 
 theme-saturn:
 	rm -rf addons/saturn_backend
-	git clone --depth 1 --branch 18.0 https://github.com/parabol123654/saturn-backend.git /tmp/saturn-backend-dl
+	git clone --depth 1 --branch 20.0 https://github.com/parabol123654/saturn-backend.git /tmp/saturn-backend-dl
 	cp -a /tmp/saturn-backend-dl/saturn_backend addons/
 	@echo "Saturn Backend ready in addons/saturn_backend — run: make theme-install"
 
 theme-airiv:
 	rm -rf addons/airiv_theme_linear
-	git clone --depth 1 --branch 18.0 https://github.com/arivonto/airiv_theme_linear.git /tmp/airiv-dl
+	git clone --depth 1 --branch 20.0 https://github.com/arivonto/airiv_theme_linear.git /tmp/airiv-dl
 	cp -a /tmp/airiv-dl/airiv_theme_linear addons/
 	@echo "AIRIV Linear ready — run: make theme-install THEME_MODULE=airiv_theme_linear"
 
